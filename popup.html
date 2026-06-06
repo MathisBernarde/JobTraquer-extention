@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>JobTracker</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <main class="container">
+      <header class="header">
+        <h1>JobTracker</h1>
+        <div class="header-actions">
+          <button id="addBtn" type="button" data-i18n="addBtn">Ajouter manuellement</button>
+          <button id="forceScrapeBtn" type="button" data-i18n="forceScrapeBtn">Forcer le scraping</button>
+          <button id="settingsBtn" class="btn-icon" type="button" title="Paramètres">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+          </button>
+        </div>
+      </header>
+      <div id="main-view">
+
+      <section class="stats" id="statsRow">
+        <div class="stat-card"><span data-i18n="statTotal">Total</span><strong id="statTotal">0</strong></div>
+        <div class="stat-card"><span data-i18n="statSent">Envoyé</span><strong id="statEnvoye">0</strong></div>
+        <div class="stat-card"><span data-i18n="statInterview">Entretien</span><strong id="statEntretien">0</strong></div>
+        <div class="stat-card"><span data-i18n="statFollowUp">Relancé</span><strong id="statRelance">0</strong></div>
+      </section>
+
+      <section class="controls">
+        <div class="search-wrap">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+          <input id="searchInput" type="search" data-i18n-placeholder="searchPlaceholder" placeholder="Rechercher entreprise ou poste..." />
+        </div>
+        <div class="sort-row">
+          <select id="sortSelect">
+            <option value="date-desc" data-i18n="sortDateDesc">Date récente</option>
+            <option value="date-asc" data-i18n="sortDateAsc">Date ancienne</option>
+            <option value="company-asc" data-i18n="sortCompAsc">Entreprise A-Z</option>
+            <option value="company-desc" data-i18n="sortCompDesc">Entreprise Z-A</option>
+          </select>
+        </div>
+      </section>
+
+      <section id="formSection" class="form-section hidden">
+        <input id="entrepriseInput" type="text" data-i18n-placeholder="compPlaceholder" placeholder="Entreprise" />
+        <input id="posteInput" type="text" data-i18n-placeholder="jobPlaceholder" placeholder="Poste" />
+        <input id="dateInput" type="date" />
+        <input id="urlInput" type="url" placeholder="URL" />
+        <label class="checkbox-row">
+          <input id="ldmInput" type="checkbox" />
+          <span data-i18n="ldmRequired">Lettre de motivation requise</span>
+        </label>
+        <select id="statutInput">
+          <option data-i18n="statusSent">Envoyé</option>
+          <option data-i18n="statusInProgress">En cours</option>
+          <option data-i18n="statusFollowUp">Relancé</option>
+          <option data-i18n="statusInterview">Entretien</option>
+          <option data-i18n="statusRejected">Négatif</option>
+          <option data-i18n="statusAccepted">Positif</option>
+        </select>
+        <div class="form-actions">
+          <button id="saveBtn" type="button" data-i18n="saveBtn">Enregistrer</button>
+          <button id="cancelBtn" type="button" data-i18n="cancelBtn">Annuler</button>
+        </div>
+      </section>
+
+      <section class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th data-i18n="colId">ID</th>
+              <th data-i18n="colCompany">Entreprise</th>
+              <th data-i18n="colJob">Poste</th>
+              <th data-i18n="colDate">Date</th>
+              <th data-i18n="colLdm">LDM</th>
+              <th data-i18n="colStatus">Statut</th>
+              <th data-i18n="colActions">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="applicationsTbody"></tbody>
+        </table>
+      </section>
+      </div> <!-- End of main-view -->
+
+      <div id="settings-view" style="display: none; padding: 1rem;">
+        <div class="settings-header" style="display: flex; align-items: center; margin-bottom: 20px;">
+            <button type="button" class="btn btn-ghost" id="settings-back">&lt;</button>
+            <h2 data-i18n="settingsTitle" style="flex:1; text-align:center; margin:0; font-size: 1.3rem;">Paramètres</h2>
+            <div style="width: 32px;"></div> <!-- spacer -->
+        </div>
+
+        <div class="settings-group">
+            <label data-i18n="languageLabel" class="settings-label">Langue</label>
+            <select id="langSelect" class="lang-select" title="Langue" style="width: 100%; border: 1px solid var(--border-color); padding: 0.5rem; background: var(--bg-card); color: var(--text-main); border-radius: 4px;">
+                <option value="auto" data-i18n="langAuto">Système (Auto)</option>
+                <option value="fr">Français (FR)</option>
+                <option value="en">English (EN)</option>
+            </select>
+        </div>
+
+        <div class="settings-group" style="margin-top: 20px;">
+            <label data-i18n="themeLabel" class="settings-label">Thème</label>
+            <select id="themeSelect" class="theme-select" title="Thème" style="width: 100%; border: 1px solid var(--border-color); padding: 0.5rem; background: var(--bg-card); color: var(--text-main); border-radius: 4px;">
+                <option value="auto" data-i18n="themeAuto">Système (Auto)</option>
+                <option value="light" data-i18n="themeLight">Mode Clair</option>
+                <option value="dark" data-i18n="themeDark">Mode Sombre</option>
+            </select>
+        </div>
+
+        <div class="settings-group" style="margin-top: 20px;">
+            <label data-i18n="quickBtnLabel" class="settings-label">Bouton rapide</label>
+            <select id="quickBtnSelect" class="theme-select" title="Bouton rapide" style="width: 100%; border: 1px solid var(--border-color); padding: 0.5rem; background: var(--bg-card); color: var(--text-main); border-radius: 4px;">
+                <option value="true" data-i18n="quickBtnShow">Afficher sur la page</option>
+                <option value="false" data-i18n="quickBtnHide">Masquer</option>
+            </select>
+        </div>
+
+        <div class="settings-group" style="margin-top: 20px;">
+            <label data-i18n="extWidthLabel" class="settings-label">Largeur de l'extension</label>
+            <select id="extWidthSelect" class="theme-select" title="Largeur" style="width: 100%; border: 1px solid var(--border-color); padding: 0.5rem; background: var(--bg-card); color: var(--text-main); border-radius: 4px;">
+                <option value="600px" data-i18n="extWidth600">Normale (600px)</option>
+                <option value="700px" data-i18n="extWidth700">Large (700px)</option>
+                <option value="800px" data-i18n="extWidth800">Très large (800px)</option>
+            </select>
+        </div>
+
+        <div class="settings-group" style="margin-top: 20px;">
+            <label data-i18n="accentColor" class="settings-label">Couleur d'accentuation</label>
+            <div style="display:flex; align-items:center; gap:10px;">
+                <input type="color" id="accent-color-picker" title="Couleur" value="#4f46e5"
+                    style="width: 50px; height: 35px; border: none; padding: 0; background: none; cursor: pointer; border-radius: 4px;" />
+                <button type="button" id="btn-reset-accent" class="btn btn-ghost btn-sm"
+                    style="font-size: 0.8rem; padding: 4px 8px;">Défaut</button>
+            </div>
+        </div>
+
+        <div class="settings-group" style="margin-top: 20px;">
+            <label data-i18n="bgColor" class="settings-label">Couleur de fond (principale)</label>
+            <div style="display:flex; align-items:center; gap:10px;">
+                <input type="color" id="bg-color-picker" title="Couleur de fond" value="#f8fafc"
+                    style="width: 50px; height: 35px; border: none; padding: 0; background: none; cursor: pointer; border-radius: 4px;" />
+                <button type="button" id="btn-reset-bg" class="btn btn-ghost btn-sm"
+                    style="font-size: 0.8rem; padding: 4px 8px;">Défaut</button>
+            </div>
+        </div>
+
+        <div class="settings-group" style="margin-top: 20px;">
+            <label data-i18n="data" class="settings-label">Données</label>
+            <div style="display:flex; gap:10px; width: 100%; flex-wrap: wrap;">
+                <button type="button" class="btn btn-ghost" id="btn-export-menu" style="flex: 1; border: 1px solid var(--border-color); min-width: 30%;">Exporter</button>
+                <button type="button" class="btn btn-ghost" id="btn-import-menu" style="flex: 1; border: 1px solid var(--border-color); min-width: 30%;">Importer</button>
+            </div>
+
+            <div id="export-options" style="display:flex; flex-wrap:wrap; overflow:hidden; transition: max-height 0.3s ease, margin-top 0.3s ease; max-height: 0; gap:10px; margin-top: 0;">
+                <button type="button" class="btn btn-ghost" id="btn-export-json" title="Export JSON" style="flex: 1; border: 1px solid var(--border-color); background: var(--bg-card); min-width: 30%;">En JSON</button>
+                <button type="button" class="btn btn-ghost" id="btn-export-csv" title="Export CSV" style="flex: 1; border: 1px solid var(--border-color); background: var(--bg-card); min-width: 30%;">En CSV</button>
+                <button type="button" class="btn btn-ghost" id="btn-export-xlsx" title="Export Excel" style="flex: 1; border: 1px solid var(--border-color); background: var(--bg-card); min-width: 30%;">En Excel</button>
+            </div>
+
+            <div id="import-options" style="display:flex; overflow:hidden; transition: max-height 0.3s ease, margin-top 0.3s ease; max-height: 0; gap:10px; margin-top: 0;">
+                <button type="button" class="btn btn-ghost" id="btn-import-json" title="Import JSON" style="flex: 1; border: 1px solid var(--border-color); background: var(--bg-card);">Depuis JSON</button>
+                <button type="button" class="btn btn-ghost" id="btn-import-csv" title="Import CSV" style="flex: 1; border: 1px solid var(--border-color); background: var(--bg-card);">Depuis CSV</button>
+                <input type="file" id="import-file-json" accept=".json" style="display: none;" />
+                <input type="file" id="import-file-csv" accept=".csv" style="display: none;" />
+            </div>
+        </div>
+
+        <div class="settings-footer" style="margin-top: 40px; font-size: 0.85rem; color: var(--text-muted); text-align: center;">
+            <p>Version <span id="app-version">...</span></p>
+            <p style="margin-top: 10px;">
+                <a href="https://mathis-bernarde-portfolio.onrender.com" target="_blank" style="color: var(--primary); text-decoration: none;" data-i18n="contactMe">Contact Me</a>
+            </p>
+            <p style="margin-top: 10px;">
+                <a href="https://github.com/MathisBernarde/to-do-list-extention" target="_blank" style="color: var(--text-muted); text-decoration: underline;" data-i18n="openSource">Open Source sur GitHub</a>
+            </p>
+            <p style="margin-top: 10px;">
+                <a href="https://www.buymeacoffee.com/Mathis_Berenarde" target="_blank" style="color: #FFDD00; text-decoration: none; font-weight: bold;">☕ Buy me a coffee</a>
+            </p>
+        </div>
+      </div>
+    </main>
+
+    <script src="lib/fuse.min.js"></script>
+    <script src="lib/xlsx.full.min.js"></script>
+    <script src="popup.js"></script>
+  </body>
+</html>
